@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>Le Royal · Menu Gastronomique</title>
+  <!-- SEO & meta -->
+  <meta name="description" content="Menu numérique du restaurant Le Royal — cocktails, vins, spiritueux et mets d'exception.">
+  <meta name="theme-color" content="#0d0d0d">
+  <!-- Font & Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <style>
+    /* ----- RESET & BASE ----- */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0d0d0d;
+      color: #f0f0f0;
+      transition: background 0.3s, color 0.3s;
+      scroll-behavior: smooth;
+      line-height: 1.5;
+    }
+    body.light-mode {
+      background: #f5f5f7;
+      color: #1a1a1a;
+    }
+    /* Glassmorphism / cards */
+    .glass {
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 32px;
+      box-shadow: 0 20px 40px -12px rgba(0,0,0,0.6);
+    }
+    body.light-mode .glass {
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      box-shadow: 0 12px 30px -8px rgba(0,0,0,0.08);
+    }
+    /* ----- LOADER ----- */
+    #loader {
+      position: fixed;
+      inset: 0;
+      background: #0d0d0d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.6s ease;
+    }
+    #loader.hidden { opacity: 0; pointer-events: none; }
+    .loader-spinner {
+      width: 50px;
+      height: 50px;
+      border: 4px solid rgba(255, 140, 0, 0.2);
+      border-top: 4px solid #ff8c00;
+      border-radius: 50%;
+      animation: spin 0.9s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ----- NAVBAR (fixe) ----- */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      padding: 12px 28px;
+      background: rgba(13, 13, 13, 0.7);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      transition: background 0.3s;
+    }
+    body.light-mode nav {
+      background: rgba(245, 245, 247, 0.8);
+      border-bottom: 1px solid rgba(0,0,0,0.04);
+    }
+    .nav-logo {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .nav-logo img {
+      height: 40px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+    }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+      list-style: none;
+    }
+    .nav-links a {
+      color: inherit;
+      text-decoration: none;
+      opacity: 0.7;
+      transition: opacity 0.2s, color 0.2s;
+      border-bottom: 1px solid transparent;
+      padding-bottom: 2px;
+    }
+    .nav-links a:hover { opacity: 1; color: #ff8c00; }
+    .theme-toggle {
+      background: none;
+      border: none;
+      color: inherit;
+      font-size: 1.2rem;
+      cursor: pointer;
+      opacity: 0.7;
+      transition: 0.2s;
+      margin-left: 10px;
+    }
+    .theme-toggle:hover { opacity: 1; color: #ff8c00; }
+
+    /* ----- HERO ----- */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 100px 24px 60px;
+      background: url('images/hero.jpg') center/cover no-repeat;
+      position: relative;
+      background-blend-mode: overlay;
+      background-color: rgba(0,0,0,0.3);
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(13,13,13,0.3) 0%, rgba(13,13,13,0.7) 100%);
+      z-index: 1;
+    }
+    .hero * { position: relative; z-index: 2; }
+    .hero h1 {
+      font-size: clamp(2.6rem, 10vw, 5.5rem);
+      font-weight: 700;
+      letter-spacing: -2px;
+      text-shadow: 0 8px 30px rgba(0,0,0,0.6);
+      margin-bottom: 16px;
+    }
+    .hero p {
+      font-size: clamp(1rem, 3vw, 1.6rem);
+      opacity: 0.8;
+      max-width: 600px;
+      margin-bottom: 32px;
+      font-weight: 300;
+    }
+    .btn-primary {
+      background: #ff8c00;
+      border: none;
+      color: #0d0d0d;
+      padding: 16px 48px;
+      border-radius: 60px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: 0.25s cubic-bezier(0.2, 0.9, 0.4, 1);
+      box-shadow: 0 12px 30px -8px rgba(255, 140, 0, 0.3);
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-primary:hover { transform: scale(1.04); background: #ff9e2a; box-shadow: 0 16px 40px -8px #ff8c00aa; }
+
+    /* ----- SECTIONS ----- */
+    section { padding: 60px 20px; max-width: 1400px; margin: 0 auto; }
+    .section-title {
+      font-size: clamp(1.8rem, 5vw, 3rem);
+      font-weight: 600;
+      letter-spacing: -1px;
+      margin-bottom: 28px;
+      border-left: 6px solid #ff8c00;
+      padding-left: 20px;
+    }
+
+    /* FILTERS & SEARCH */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 16px;
+      align-items: center;
+      margin-bottom: 40px;
+      padding: 12px 0;
+    }
+    .filter-btn {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.15);
+      color: inherit;
+      padding: 8px 18px;
+      border-radius: 40px;
+      font-weight: 500;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: 0.2s;
+      opacity: 0.7;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: #ff8c00;
+      color: #0d0d0d;
+      border-color: #ff8c00;
+      opacity: 1;
+    }
+    body.light-mode .filter-btn { border-color: rgba(0,0,0,0.15); }
+    .search-box {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      background: rgba(255,255,255,0.06);
+      border-radius: 60px;
+      padding: 4px 16px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    body.light-mode .search-box { background: rgba(0,0,0,0.04); border-color: rgba(0,0,0,0.06); }
+    .search-box i { opacity: 0.5; margin-right: 8px; }
+    .search-box input {
+      background: none;
+      border: none;
+      color: inherit;
+      padding: 10px 0;
+      font-size: 0.9rem;
+      width: 160px;
+      outline: none;
+    }
+    .search-box input::placeholder { color: inherit; opacity: 0.4; }
+
+    /* ----- MENU GRID (cartes statiques) ----- */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 28px;
+      margin-top: 20px;
+    }
+    .menu-card {
+      background: rgba(255,255,255,0.04);
+      border-radius: 28px;
+      overflow: hidden;
+      transition: 0.3s cubic-bezier(0.2, 0.9, 0.4, 1);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255,255,255,0.03);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 8px 24px -8px rgba(0,0,0,0.5);
+    }
+    body.light-mode .menu-card {
+      background: white;
+      border: 1px solid rgba(0,0,0,0.04);
+      box-shadow: 0 8px 20px -10px rgba(0,0,0,0.06);
+    }
+    .menu-card:hover { transform: translateY(-10px) scale(1.01); box-shadow: 0 20px 40px -12px #00000080; }
+    .menu-card img {
+      width: 100%;
+      height: 250px;
+      object-fit: cover;
+      transition: 0.4s ease;
+      display: block;
+    }
+    .menu-card:hover img { transform: scale(1.04); }
+    .card-body { padding: 18px 16px 20px; flex: 1; display: flex; flex-direction: column; }
+    .card-body h3 { font-size: 1.2rem; font-weight: 600; margin-bottom: 4px; }
+    .card-body .desc { font-size: 0.8rem; opacity: 0.6; margin-bottom: 12px; line-height: 1.4; }
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: auto;
+    }
+    .price { font-weight: 700; font-size: 1.1rem; color: #ff8c00; }
+    .badge {
+      background: #ff8c0022;
+      color: #ff8c00;
+      font-size: 0.6rem;
+      padding: 4px 12px;
+      border-radius: 40px;
+      border: 1px solid #ff8c0044;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+    .btn-order {
+      background: #ff8c00;
+      border: none;
+      color: #0d0d0d;
+      font-weight: 600;
+      padding: 6px 16px;
+      border-radius: 40px;
+      font-size: 0.7rem;
+      cursor: pointer;
+      transition: 0.2s;
+      margin-top: 8px;
+    }
+    .btn-order:hover { background: #ffa23a; }
+
+    /* ----- MODAL ----- */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-content {
+      max-width: 500px;
+      width: 100%;
+      background: #1a1a1a;
+      border-radius: 40px;
+      padding: 28px;
+      position: relative;
+      box-shadow: 0 40px 80px -20px #000;
+      animation: fadeUp 0.3s ease;
+    }
+    body.light-mode .modal-content { background: #fafafa; }
+    .modal-content img { width: 100%; height: 220px; object-fit: cover; border-radius: 24px; margin-bottom: 16px; }
+    .modal-close {
+      position: absolute;
+      top: 16px; right: 20px;
+      background: none;
+      border: none;
+      font-size: 1.8rem;
+      color: inherit;
+      opacity: 0.6;
+      cursor: pointer;
+    }
+    .modal-close:hover { opacity: 1; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ----- FLOATING CART ----- */
+    .cart-float {
+      position: fixed;
+      bottom: 28px; right: 28px;
+      background: #ff8c00;
+      color: #0d0d0d;
+      width: 60px;
+      height: 60px;
+      border-radius: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      box-shadow: 0 12px 30px #ff8c0066;
+      cursor: pointer;
+      z-index: 1500;
+      transition: 0.2s;
+      border: none;
+    }
+    .cart-float:hover { transform: scale(1.08); }
+    .cart-count {
+      position: absolute;
+      top: -4px; right: -4px;
+      background: #0d0d0d;
+      color: #ff8c00;
+      border-radius: 40px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      min-width: 24px;
+      text-align: center;
+    }
+
+    /* ----- TOAST ----- */
+    .toast {
+      position: fixed;
+      bottom: 100px; left: 50%;
+      transform: translateX(-50%);
+      background: #1a1a1a;
+      color: #fff;
+      padding: 14px 28px;
+      border-radius: 60px;
+      border-left: 6px solid #ff8c00;
+      box-shadow: 0 12px 30px #00000066;
+      z-index: 3000;
+      font-weight: 500;
+      opacity: 0;
+      transition: 0.3s ease;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; bottom: 120px; }
+
+    /* ----- BACK TO TOP ----- */
+    .back-top {
+      position: fixed;
+      bottom: 100px; left: 28px;
+      background: rgba(255,255,255,0.06);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: inherit;
+      width: 44px; height: 44px;
+      border-radius: 44px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      z-index: 1400;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .back-top.visible { opacity: 0.7; pointer-events: auto; }
+    .back-top:hover { opacity: 1; background: #ff8c00; color: #0d0d0d; }
+
+    /* ----- RESPONSIVE ----- */
+    @media (max-width: 768px) {
+      nav { padding: 10px 16px; }
+      .nav-links { gap: 6px 12px; font-size: 0.7rem; }
+      .search-box input { width: 100px; }
+      .filter-bar { gap: 8px; }
+      .menu-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; }
+      .hero { padding: 80px 16px 40px; }
+      .cart-float { width: 52px; height: 52px; font-size: 1.3rem; bottom: 20px; right: 20px; }
+    }
+    /* scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #1a1a1a; }
+    ::-webkit-scrollbar-thumb { background: #ff8c00; border-radius: 10px; }
+  </style>
+</head>
+<body>
+  <!-- LOADER -->
+  <div id="loader"><div class="loader-spinner"></div></div>
+
+  <!-- NAVBAR -->
+  <nav>
+    <div class="nav-logo">
+      <img src="images/logo.png" alt="Logo Royal" onerror="this.style.display='none'">
+      <span>Rmb PLACE</span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#hero">Accueil</a></li>
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#contact">Contact</a></li>
+      <li><a href="#commander">Commander</a></li>
+    </ul>
+    <button class="theme-toggle" id="themeToggle" aria-label="Changer thème"><i class="fas fa-moon"></i></button>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <h1>Rmb PLACE</h1>
+    <p>Ici on chill en toute discretion</p>
+    <a href="#menu" class="btn-primary">Découvrir le Menu <i class="fas fa-arrow-down" style="margin-left:10px;"></i></a>
+  </section>
+
+  <!-- MENU SECTION avec filtres & recherche -->
+  <section id="menu">
+    <div class="section-title">Notre carte</div>
+    <div class="filter-bar" id="filterBar">
+      <button class="filter-btn active" data-filter="all">Tous</button>
+      <button class="filter-btn" data-filter="cocktails">Cocktails</button>
+      <button class="filter-btn" data-filter="premium">Premium</button>
+      <button class="filter-btn" data-filter="sansalcool">Sans alcool</button>
+      <button class="filter-btn" data-filter="spiritueux">Spiritueux</button>
+      <button class="filter-btn" data-filter="vins">Vins</button>
+      <button class="filter-btn" data-filter="champagne">Champagnes</button>
+      <button class="filter-btn" data-filter="bieres">Bières</button>
+      <button class="filter-btn" data-filter="jus">Jus</button>
+      <button class="filter-btn" data-filter="cafe">Café & Thé</button>
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" id="searchInput" placeholder="Rechercher...">
+      </div>
+    </div>
+
+    <div class="menu-grid" id="menuGrid">
+      <!-- CARTES STATIQUES : chaque carte est écrite en HTML, facile à modifier -->
+      <!-- Catégorie : Cocktails -->
+      <div class="menu-card" data-category="cocktails"><img src="photo/Mojito.jpg" alt="Mojito"><div class="card-body"><h3>Mojito</h3><div class="desc">Rhum, menthe, citron, eau gazeuse</div><div class="card-footer"><span class="price">12€</span><span class="badge">Disponible</span></div><button class="btn-order" data-name="Mojito" data-price="12" data-img="images/mojito.jpg">Commander</button></div></div>
+      <div class="menu-card" data-category="cocktails"><img src="photo/Pi%C3%B1a%20Colada.jpg" alt="Piña Colada"><div class="card-body"><h3>Piña Colada</h3><div class="desc">Rhum, ananas, noix de coco</div><div class="card-footer"><span class="price">14€</span><span class="badge">Disponible</span></div><button class="btn-order" data-name="Piña Colada" data-price="14" data-img="images/pina-colada.jpg">Commander</button></div></div>
+      <div class="menu-card" data-category="cocktails"><img src="photo/Margarita.jpg" alt="Margarita"><div class="card-body"><h3>Margarita</h3><div class="desc">Tequila, triple sec, citron</div><div class="card-footer"><span class="price">13€</span><span class="badge">Disponible</span></div><button class="btn-order" data-name="Margarita" data-price="13" data-img="images/margarita.jpg">Commander</button></div></div>
+      <div class="menu-card" data-category="cocktails"><img src="photo/Aperol%20Spritz.jpg" alt="Aperol Spritz"><div class="card-body"><h3>Aperol Spritz</h3><div class="desc">Aperol, prosecco, soda</div><div class="card-footer"><span class="price">11€</span><span class="badge">Disponible</span></div><button class="btn-order" data-name="Aperol Spritz" data-price="11" data-img="images/aperol-spritz.jpg">Commander</button></div></div>
+      <div class="menu-card" data-category="cocktails"><img src="photo/Long%20Island%20Iced%20Tea.jpg" alt="Long Island"><div class="card-body"><h3>Long Island</h3><div class="desc">Vodka, gin, rhum, tequila, triple sec</div><div class="card-footer"><span class="price">15€</span><span class="badge">Disponible</span></div><button class="btn-order" data-name="Long Island" data-price="15" data-img="images/long-island.jpg">Commander</button></div></div>
+      <!-- Premium -->
+      <div class="menu-card" data-category="premium"><img src="photo/Dom%20P%C3%A9rignon.jpg" alt="Dom Pérignon"><div class="card-body"><h3>Dom Pérignon</h3><div class="desc">Champagne vintage, notes toastées</div><div class="card-footer"><span class="price">180€</span><span class="badge">Disponible</span></div><button class="btn-order" data-name="Dom Pérignon" data-price="180" data-img="images/dom-perignon.jpg">Commander</button></div></div>
+      <!-- Sans alcool -->
+      <div class="menu-card" data-category="sansalcool"><img src="photo/Sprite.jpg" alt="Sprite"><div class="card-body"><h3>Sprite</h3><div class="desc">Boisson gazeuse citron-lime</div><div class="card-footer"><span class="price">4€</span><span class="badge">Disponible</span></div><button class="btn-order" data-name="Sprite" data-price="4" data-img="images/sprite.jpg">Commander</button></div></div>
+      <div class="menu-card" data-category="sansalcool"><img src="photo/Red%20Bull.jpg" alt="Red Bull"><div class="card-body"><h3>Red Bull</h3><div class="desc">Boisson énergisante</div><div class="card-footer"><span class="price">5€</span><span class="badge">Disponible</span></div><button class="btn-order" data-name="Red Bull" data-price="5" data-img="images/redbull.jpg">Commander</button></div></div>
+      <!-- Spiritueux -->
+      <div class="menu-card" data-category="spiritueux"><img src="photo/Hennessy%20VSOP.jpg" alt="Hennessy"><div class="card-body"><h3>Hennessy VS</h3><div class="desc">Cognac, notes boisées et épicées</div><div class="card-footer"><span class="price">65€</span><span class="badge">Disponible</span></div><button class="btn-order" data-name="Hennessy" data-price="65" data-img="images/hennessy.jpg">Commander</button></div></div>
+      <div class="menu-card" data-category="spiritueux"><img src="photo/Jack%20Daniel's.jpg" alt="Jack Daniel's"><div class="card-body"><h3>Jack Daniel's</h3><div class="desc">Whisky américain, doux et fumé</div><div class="card-footer"><span class="price">55€</span><span class="badge">Disponible</span></div><button class="btn-order" data-name="Jack Daniel's" data-price="55" data-img="images/jack-daniels.jpg">Commander</button></div></div>
+      <div class="menu-card" data-category="spiritueux"><img src="photo/Johnnie%20Walker%20Black.jpg" alt="Johnnie Black"><div class="card-body"><h3>Johnnie Black</h3><div class="desc">Whisky écossais, tourbe léger</div><div class="card-footer"><span class="price">60€</span><span class="badge">Disponible</span></div><button class="btn-order" data-name="Johnnie Black" data-price="60" data-img="images/johnnie-black.jpg">Commander</button></div></div>
+      <!-- Vins & Champagnes -->
+      <div class="menu-card" data-category="vins"><img src="photo/Ch%C3%A2teau%20Margaux.jpg" alt="Vin rouge"><div class="card-body"><h3>Château Margaux</h3><div class="desc">Bordeaux rouge, millésime 2018</div><div class="card-footer"><span class="price">120€</span><span class="badge">Disponible</span></div><button class="btn-order" data-name="Château Margaux" data-price="120" data-img="images/hero.jpg">Commander</button></div></div>
+      <div class="menu-card" data-category="champagne"><img src="photo/Virgin%20Mojito.jpg" alt="Champagne"><div class="card-body"><h3>Veuve Clicquot</h3><div class="desc">Champagne brut, élégant</div><div class="card-footer"><span class="price">90€</span><span class="badge">Disponible</span></div><button class="btn-order" data-name="Veuve Clicquot" data-price="90" data-img="images/dom-perignon.jpg">Commander</button></div></div>
+      <!-- Bières -->
+      <div class="menu-card" data-category="bieres"><img src="photo/Heineken0.jpg" alt="Heineken"><div class="card-body"><h3>Heineken</h3><div class="desc">Bière blonde légère</div><div class="card-footer"><span class="price">6€</span><span class="badge">Disponible</span></div><button class="btn-order" data-name="Heineken" data-price="6" data-img="images/heineken.jpg">Commander</button></div></div>
+      <div class="menu-card" data-category="bieres"><img src="photo/Savanna%20Dry.jpg" alt="Savanna"><div class="card-body"><h3>Savanna Dry</h3><div class="desc">Cidre sec sud-africain</div><div class="card-footer"><span class="price">7€</span><span class="badge">Disponible</span></div><button class="btn-order" data-name="Savanna" data-price="7" data-img="images/savanna.jpg">Commander</button></div></div>
+      <!-- Jus / Café -->
+      <div class="menu-card" data-category="jus"><img src="photo/Sprite.jpg" alt="Jus orange"><div class="card-body"><h3>Jus d'orange</h3><div class="desc">Fraîchement pressé</div><div class="card-footer"><span class="price">5€</span><span class="badge">Disponible</span></div><button class="btn-order" data-name="Jus d'orange" data-price="5" data-img="images/sprite.jpg">Commander</button></div></div>
+      <div class="menu-card" data-category="cafe"><img src="photo/Cappuccino.jpg" alt="Cappuccino"><div class="card-body"><h3>Cappuccino</h3><div class="desc">Expresso, mousse de lait</div><div class="card-footer"><span class="price">5.5€</span><span class="badge">Disponible</span></div><button class="btn-order" data-name="Cappuccino" data-price="5.5" data-img="images/cappuccino.jpg">Commander</button></div></div>
+      <div class="menu-card" data-category="cafe"><img src="photo/Espresso.jpg" alt="Espresso"><div class="card-body"><h3>Espresso</h3><div class="desc">Café intense</div><div class="card-footer"><span class="price">4€</span><span class="badge">Disponible</span></div><button class="btn-order" data-name="Espresso" data-price="4" data-img="images/espresso.jpg">Commander</button></div></div>
+    </div>
+  </section>
+
+  <!-- MODAL -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal-content">
+      <button class="modal-close" id="modalClose">&times;</button>
+      <img id="modalImg" src="" alt="boisson">
+      <h2 id="modalName"></h2>
+      <p id="modalDesc" style="opacity:0.7; margin:8px 0;"></p>
+      <p><strong>Ingrédients :</strong> <span id="modalIngredients">Selon recette</span></p>
+      <p style="font-size:1.4rem; color:#ff8c00; margin:12px 0;" id="modalPrice"></p>
+      <button class="btn-primary" id="modalAddCart" style="width:100%;">Ajouter au panier</button>
+    </div>
+  </div>
+
+  <!-- FLOATING CART -->
+  <button class="cart-float" id="cartFloat">
+    <i class="fas fa-shopping-bag"></i>
+    <span class="cart-count" id="cartCount">0</span>
+  </button>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast">Ajouté au panier</div>
+
+  <!-- BACK TO TOP -->
+  <button class="back-top" id="backTop"><i class="fas fa-chevron-up"></i></button>
+
+  <script>
+    (function(){
+      // ========== VARIABLES ==========
+      const WHATSAPP_NUMBER = '33123456789'; // À modifier
+      let cart = [];
+      const cartCount = document.getElementById('cartCount');
+      const toast = document.getElementById('toast');
+      let toastTimeout;
+
+      // ========== THEME ==========
+      const themeToggle = document.getElementById('themeToggle');
+      themeToggle.addEventListener('click', ()=>{
+        document.body.classList.toggle('light-mode');
+        const icon = themeToggle.querySelector('i');
+        icon.classList.toggle('fa-moon');
+        icon.classList.toggle('fa-sun');
+      });
+
+      // ========== LOADER ==========
+      window.addEventListener('load', ()=>{
+        document.getElementById('loader').classList.add('hidden');
+      });
+
+      // ========== FILTER & SEARCH ==========
+      const filterBtns = document.querySelectorAll('.filter-btn');
+      const searchInput = document.getElementById('searchInput');
+      const cards = document.querySelectorAll('.menu-card');
+
+      function filterCards() {
+        const activeFilter = document.querySelector('.filter-btn.active')?.dataset.filter || 'all';
+        const query = searchInput.value.toLowerCase().trim();
+        cards.forEach(card => {
+          const cat = card.dataset.category;
+          const name = card.querySelector('h3')?.textContent.toLowerCase() || '';
+          const matchFilter = (activeFilter === 'all' || cat === activeFilter);
+          const matchSearch = name.includes(query);
+          card.style.display = (matchFilter && matchSearch) ? 'flex' : 'none';
+        });
+      }
+
+      filterBtns.forEach(btn => {
+        btn.addEventListener('click', ()=>{
+          filterBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          filterCards();
+        });
+      });
+      searchInput.addEventListener('input', filterCards);
+
+      // ========== CART ==========
+      function updateCartUI() {
+        const total = cart.reduce((acc, item) => acc + item.qty, 0);
+        cartCount.textContent = total;
+        // Animation compteur
+        cartCount.style.transform = 'scale(1.4)';
+        setTimeout(()=> cartCount.style.transform = 'scale(1)', 200);
+      }
+
+      function showToast(msg) {
+        toast.textContent = msg || 'Ajouté au panier';
+        toast.classList.add('show');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(()=> toast.classList.remove('show'), 2000);
+      }
+
+      // Ajout via bouton "Commander" sur carte
+      document.querySelectorAll('.btn-order').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          const name = this.dataset.name;
+          const price = parseFloat(this.dataset.price);
+          const img = this.dataset.img || 'images/placeholder.jpg';
+          const existing = cart.find(item => item.name === name);
+          if (existing) {
+            existing.qty += 1;
+          } else {
+            cart.push({ name, price, img, qty: 1 });
+          }
+          updateCartUI();
+          showToast(`${name} ajouté`);
+        });
+      });
+
+      // ========== MODAL ==========
+      const modal = document.getElementById('modal');
+      const modalImg = document.getElementById('modalImg');
+      const modalName = document.getElementById('modalName');
+      const modalDesc = document.getElementById('modalDesc');
+      const modalPrice = document.getElementById('modalPrice');
+      const modalAddCart = document.getElementById('modalAddCart');
+      let modalCurrentName = '';
+
+      cards.forEach(card => {
+        card.addEventListener('click', function() {
+          const img = this.querySelector('img')?.src || '';
+          const name = this.querySelector('h3')?.textContent || '';
+          const desc = this.querySelector('.desc')?.textContent || '';
+          const price = this.querySelector('.price')?.textContent || '';
+          modalImg.src = img;
+          modalName.textContent = name;
+          modalDesc.textContent = desc;
+          modalPrice.textContent = price;
+          modalCurrentName = name;
+          modal.classList.add('open');
+        });
+      });
+
+      document.getElementById('modalClose').addEventListener('click', ()=> modal.classList.remove('open'));
+      modal.addEventListener('click', (e)=> { if(e.target === modal) modal.classList.remove('open'); });
+
+      modalAddCart.addEventListener('click', ()=>{
+        const name = modalCurrentName;
+        const priceText = modalPrice.textContent.replace('€','').trim();
+        const price = parseFloat(priceText) || 0;
+        const img = modalImg.src;
+        if (!name) return;
+        const existing = cart.find(item => item.name === name);
+        if (existing) { existing.qty += 1; } else { cart.push({ name, price, img, qty: 1 }); }
+        updateCartUI();
+        showToast(`${name} ajouté`);
+        modal.classList.remove('open');
+      });
+
+      // ========== FLOATING CART (panier) ==========
+      document.getElementById('cartFloat').addEventListener('click', function() {
+        if (cart.length === 0) { showToast('Panier vide'); return; }
+        let msg = '🍽️ *Ma commande Royal*%0A';
+        let total = 0;
+        cart.forEach(item => {
+          msg += `- ${item.name} x${item.qty} : ${(item.price * item.qty).toFixed(2)}€%0A`;
+          total += item.price * item.qty;
+        });
+        msg += `%0A📦 *Total : ${total.toFixed(2)}€*%0A%0A📍 Le Royal – Merci !`;
+        const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`;
+        window.open(url, '_blank');
+        // on ne vide pas le panier après envoi (laisse le choix)
+      });
+
+      // ========== BACK TO TOP ==========
+      const backTop = document.getElementById('backTop');
+      window.addEventListener('scroll', ()=>{
+        if (window.scrollY > 400) backTop.classList.add('visible');
+        else backTop.classList.remove('visible');
+      });
+      backTop.addEventListener('click', ()=> window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+      // ========== BONUS : panier via clic sur le compteur (déjà fait) ==========
+      // ========== AFFICHAGE dynamique du panier (pas de vue détaillée, on utilise WA) ==========
+      // on ajoute un petit indicateur de quantité sur le badge
+      // ========== initialisation ==========
+      filterCards();
+    })();
+  </script>
+</body>
+</html>
